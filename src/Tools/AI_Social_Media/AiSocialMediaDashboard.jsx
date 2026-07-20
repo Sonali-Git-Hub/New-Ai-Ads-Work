@@ -893,8 +893,14 @@ const AiSocialMediaDashboard = ({ isOpen, onClose, userPlan, isPremium, isAdmin 
   // --- 1. Dashboard Initialization ---
   useEffect(() => {
     if (isOpen) {
-      // Force clean workspace initialization on open so it starts fresh in onboarding mode
-      initWorkspace(false, null, true);
+      // Try to restore the last-selected brand workspace from localStorage
+      const persistedId = localStorage.getItem('brandWorkspaceId');
+      if (persistedId) {
+        initWorkspace(false, persistedId, false);
+      } else {
+        // No persisted brand — start clean for onboarding
+        initWorkspace(false, null, true);
+      }
     }
   }, [isOpen]);
 
@@ -1340,6 +1346,7 @@ const AiSocialMediaDashboard = ({ isOpen, onClose, userPlan, isPremium, isAdmin 
     setWorkspace(ws);
     setCurrentEditingBrandId(ws._id);
     setIsWorkspaceMenuOpen(false);
+    localStorage.setItem('brandWorkspaceId', ws._id.toString()); // Persist selection
     fetchWorkspaceData(ws._id);
 
     try {
