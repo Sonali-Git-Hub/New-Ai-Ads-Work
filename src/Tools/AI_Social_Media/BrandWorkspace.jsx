@@ -1340,37 +1340,39 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
           <div className="space-y-5">
 
             {/* Asset Count Summary + Action Toolbar */}
-            <div className="bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-wrap items-center gap-3 shadow-sm">
-              <div className="flex items-center gap-2 mr-1">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span className="text-[10px] font-black text-slate-700 dark:text-white uppercase tracking-widest">Discovered Assets</span>
-                <span className="text-[9px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded-full">{totalAssets} total</span>
-              </div>
-              {[
-                { label: 'Logo', count: logos.length, icon: Star },
-                { label: 'Colors', count: colors.length, icon: Palette },
-                { label: 'Fonts', count: fonts.length, icon: Type },
-                { label: 'Images', count: images.length, icon: ImageIcon },
-                { label: 'Social', count: socials.length, icon: Link2 },
-                { label: 'Docs', count: docs.length, icon: FileText },
-              ].filter(x => x.count > 0).map(({ label, count, icon: Icon }) => (
-                <div key={label} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-100 dark:border-white/5">
-                  <Icon className="w-3 h-3 text-slate-400" />
-                  <span className="text-[9px] font-black text-slate-600 dark:text-slate-300">{label}</span>
-                  <span className="text-[9px] font-black text-primary">({count})</span>
+            <div className="bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2 mr-1">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <span className="text-[10px] font-black text-slate-700 dark:text-white uppercase tracking-widest">Discovered Assets</span>
+                  <span className="text-[9px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded-full">{totalAssets} total</span>
                 </div>
-              ))}
-              <div className="ml-auto flex items-center gap-2">
+                {[
+                  { label: 'Logo', count: logos.length, icon: Star },
+                  { label: 'Colors', count: colors.length, icon: Palette },
+                  { label: 'Fonts', count: fonts.length, icon: Type },
+                  { label: 'Images', count: images.length, icon: ImageIcon },
+                  { label: 'Social', count: socials.length, icon: Link2 },
+                  { label: 'Docs', count: docs.length, icon: FileText },
+                ].filter(x => x.count > 0).map(({ label, count, icon: Icon }) => (
+                  <div key={label} className="flex items-center gap-1.5 px-2 py-1 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-100 dark:border-white/5">
+                    <Icon className="w-2.5 h-2.5 text-slate-400" />
+                    <span className="text-[8px] font-black text-slate-600 dark:text-slate-300">{label}</span>
+                    <span className="text-[8px] font-black text-primary">({count})</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                 <button onClick={approveAll}
-                  className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-[8px] font-black uppercase tracking-widest border border-emerald-200 dark:border-emerald-500/20 hover:scale-105 transition-all flex items-center gap-1">
+                  className="flex-1 sm:flex-none justify-center px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-[8px] font-black uppercase tracking-widest border border-emerald-200 dark:border-emerald-500/20 hover:scale-105 transition-all flex items-center gap-1">
                   <Check className="w-2.5 h-2.5" /> Approve All
                 </button>
                 <button onClick={rejectAll}
-                  className="px-3 py-1.5 bg-slate-50 dark:bg-white/5 text-slate-500 rounded-xl text-[8px] font-black uppercase tracking-widest border border-slate-200 dark:border-white/10 hover:scale-105 transition-all flex items-center gap-1">
+                  className="flex-1 sm:flex-none justify-center px-3 py-2 bg-slate-50 dark:bg-white/5 text-slate-500 rounded-xl text-[8px] font-black uppercase tracking-widest border border-slate-200 dark:border-white/10 hover:scale-105 transition-all flex items-center gap-1">
                   <X className="w-2.5 h-2.5" /> Clear All
                 </button>
                 <button onClick={handleSaveDiscoveredAssets} disabled={isSavingAssets || selectedKeys.length === 0}
-                  className="px-4 py-1.5 bg-primary text-white rounded-xl text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-md shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-40">
+                  className="flex-1 sm:flex-none justify-center px-4 py-2 bg-primary text-white rounded-xl text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-md shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-40">
                   {isSavingAssets ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
                   {isSavingAssets ? 'Saving…' : `Save Selected (${selectedKeys.length})`}
                 </button>
@@ -1405,7 +1407,7 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
 
                   {/* Logo variants column */}
                   {logos.length > 1 && (
-                    <div className="flex flex-col gap-3 w-48">
+                    <div className="flex flex-col gap-3 w-full md:w-48">
                       <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Variants</p>
                       {logos.slice(1).map((logo, i) => (
                         <CheckCard key={i} cardKey={`logo-${i + 1}`} className="flex items-center gap-3 p-3 bg-slate-50/60 dark:bg-white/[0.01]">
