@@ -1391,7 +1391,7 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
                   <CheckCard cardKey="logo-0" className="flex-1">
                     <div className="min-h-[200px] flex flex-col items-center justify-center p-8 bg-[repeating-conic-gradient(#f1f5f9_0%_25%,white_0%_50%)] dark:bg-[repeating-conic-gradient(#1e293b_0%_25%,#0f172a_0%_50%)] bg-[length:16px_16px]">
                       <img src={logos[0].url} alt="Primary Logo"
-                        className="max-h-[160px] max-w-[260px] object-contain drop-shadow-lg"
+                        className="w-full h-40 object-contain drop-shadow-lg"
                         onError={e => { e.target.style.display = 'none'; }} />
                     </div>
                     <div className="p-4 bg-white dark:bg-[#0f172a] border-t border-slate-100 dark:border-white/5">
@@ -1412,7 +1412,7 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
                       {logos.slice(1).map((logo, i) => (
                         <CheckCard key={i} cardKey={`logo-${i + 1}`} className="flex items-center gap-3 p-3 bg-slate-50/60 dark:bg-white/[0.01]">
                           <div className="w-12 h-12 flex items-center justify-center bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
-                            <img src={logo.url} alt={logo.label} className="max-w-full max-h-full object-contain"
+                            <img src={logo.url} alt={logo.label} className="w-full h-full object-contain"
                               onError={e => { e.target.style.display = 'none'; }} />
                           </div>
                           <div className="min-w-0">
