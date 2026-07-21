@@ -776,17 +776,6 @@ export const apiService = {
       const response = await apiClient.post('/auth/login', credentials);
       return response.data;
     } catch (error) {
-      console.warn('Backend login failed, falling back to mock auth for demo:', error.message);
-
-      // Mock fallback for demo purposes
-      if (credentials.email && credentials.password) {
-        return {
-          id: 'demo-user-123',
-          name: 'Demo User',
-          email: credentials.email,
-          avatar: '',
-        };
-      }
       throw new Error(
         error.response?.data?.error || error.message || 'Failed to connect to server'
       );
@@ -798,15 +787,7 @@ export const apiService = {
       const response = await apiClient.post('/auth/signup', userData);
       return response.data;
     } catch (error) {
-      console.warn('Backend signup failed, falling back to mock auth for demo:', error.message);
-
-      // Mock fallback for demo purposes
-      return {
-        id: 'demo-user-' + Date.now(),
-        name: userData.name,
-        email: userData.email,
-        avatar: '',
-      };
+      throw new Error(error.response?.data?.error || error.message || 'Failed to create account');
     }
   },
 
@@ -1218,7 +1199,7 @@ export const apiService = {
 
       return {
         allowPublicSignup: true,
-        defaultModel: 'gemini-2.5-flash',
+        defaultModel: 'gemini-3.5-flash',
         maxTokensPerUser: 500000,
         organizationName: 'ACME Corp',
       };
@@ -1696,26 +1677,6 @@ export const apiService = {
     }
 
     const fetchPromise = (async () => {
-      const isMock = localStorage.getItem('token') === 'mock_token';
-      if (isMock) {
-        const stored = localStorage.getItem('mock_projects');
-        const data = stored
-          ? JSON.parse(stored)
-          : [
-              {
-                _id: 'mock_case_1',
-                name: 'Supreme Court Civil Dispute',
-                isLegalCase: true,
-                caseFacts: 'This is a mock legal case involving land disputation.',
-                legalStrategy: [],
-                evidence: [],
-                hearings: [],
-                citations: [],
-              },
-            ];
-        window.__projectsCache = data;
-        return data;
-      }
       try {
         const response = await apiClient.get('/projects');
         window.__projectsCache = response.data;
@@ -1738,16 +1699,6 @@ export const apiService = {
       console.log(`[SPA Cache] Returning cached project details for: ${projectId}`);
       return window.__singleProjectCache[projectId];
     }
-    const isMock = localStorage.getItem('token') === 'mock_token';
-    if (isMock) {
-      const stored = JSON.parse(localStorage.getItem('mock_projects') || '[]');
-      const project = stored.find(p => p._id === projectId);
-      if (project) {
-        window.__singleProjectCache[projectId] = project;
-        return project;
-      }
-      throw new Error('Project not found');
-    }
     try {
       const response = await apiClient.get(`/projects/${projectId}`);
       window.__singleProjectCache[projectId] = response.data;
@@ -1763,24 +1714,7 @@ export const apiService = {
     window.__projectsCache = null;
     window.__projectsPromise = null;
 
-    const isMock = localStorage.getItem('token') === 'mock_token';
     const payload = typeof data === 'string' ? { name: data } : data;
-    if (isMock) {
-      const stored = JSON.parse(localStorage.getItem('mock_projects') || '[]');
-      const newProj = {
-        _id: `mock_case_${Date.now()}`,
-        name: payload.name || 'Untitled Case',
-        isLegalCase: true,
-        caseFacts: '',
-        legalStrategy: [],
-        evidence: [],
-        hearings: [],
-        citations: [],
-      };
-      stored.push(newProj);
-      localStorage.setItem('mock_projects', JSON.stringify(stored));
-      return newProj;
-    }
     try {
       const response = await apiClient.post('/projects', payload);
       return response.data;
@@ -1796,20 +1730,6 @@ export const apiService = {
     window.__projectsPromise = null;
     if (window.__singleProjectCache) delete window.__singleProjectCache[projectId];
 
-    const isMock = localStorage.getItem('token') === 'mock_token';
-    if (isMock) {
-      const stored = JSON.parse(localStorage.getItem('mock_projects') || '[]');
-      const index = stored.findIndex(p => p._id === projectId);
-      let updatedProject = { ...data };
-      if (index > -1) {
-        stored[index] = { ...stored[index], ...data };
-        updatedProject = stored[index];
-      } else {
-        stored.push(updatedProject);
-      }
-      localStorage.setItem('mock_projects', JSON.stringify(stored));
-      return updatedProject;
-    }
     try {
       const response = await apiClient.put(`/projects/${projectId}`, data);
       return response.data;
@@ -1825,13 +1745,6 @@ export const apiService = {
     window.__projectsPromise = null;
     if (window.__singleProjectCache) delete window.__singleProjectCache[projectId];
 
-    const isMock = localStorage.getItem('token') === 'mock_token';
-    if (isMock) {
-      const stored = JSON.parse(localStorage.getItem('mock_projects') || '[]');
-      const filtered = stored.filter(p => p._id !== projectId);
-      localStorage.setItem('mock_projects', JSON.stringify(filtered));
-      return { success: true };
-    }
     try {
       const response = await apiClient.delete(`/projects/${projectId}`);
       return response.data;
@@ -1847,17 +1760,6 @@ export const apiService = {
     window.__projectsPromise = null;
     if (window.__singleProjectCache) delete window.__singleProjectCache[id];
 
-    const isMock = localStorage.getItem('token') === 'mock_token';
-    if (isMock) {
-      const stored = JSON.parse(localStorage.getItem('mock_projects') || '[]');
-      const index = stored.findIndex(p => p._id === id);
-      if (index > -1) {
-        stored[index].name = name;
-        localStorage.setItem('mock_projects', JSON.stringify(stored));
-        return stored[index];
-      }
-      throw new Error('Project not found');
-    }
     try {
       const response = await apiClient.put(`/projects/${id}`, { name });
       return response.data;
@@ -2047,23 +1949,6 @@ export const apiService = {
   },
 
   async autoAnalyzeCase(caseId, rawText = null, language = 'English') {
-    const isMock = localStorage.getItem('token') === 'mock_token';
-    if (isMock) {
-      return {
-        _id: caseId,
-        intelligence: {
-          strengthScore: 78,
-          winProbability: 82,
-          risks: ['Limitation period threshold', 'Witness admissibility challenge'],
-          opportunities: ['Precedent case aligns perfectly', 'Inconsistency in FIR timeline'],
-        },
-        tasks: [
-          { id: 'task1', title: 'Submit Section 65B Certificate', done: false },
-          { id: 'task2', title: 'File response to injunction application', done: true },
-        ],
-        evidence: [{ id: 'ev1', name: 'Land Sale Deed', admissibility: 'High', risk: 'Low' }],
-      };
-    }
     try {
       console.log(`[Frontend] POST /api/projects/${caseId}/analyze`);
       const response = await apiClient.post(`/projects/${caseId}/analyze`, { rawText, language });
