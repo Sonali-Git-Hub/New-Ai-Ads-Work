@@ -99,6 +99,10 @@ const toProxyUrl = (url) => {
   if (!url || typeof url !== "string") return url;
   // Already routed through the proxy — don't wrap again
   if (url.includes("/api/media/proxy")) return url;
+  // If it is a GCS URL, bypass proxy to load directly
+  if (url.includes("storage.googleapis.com") || url.includes("aisa_objects")) {
+    return url;
+  }
   // Only proxy absolute http(s) URLs
   if (!url.startsWith("http")) return url;
   return `${API}/media/proxy?url=${encodeURIComponent(url)}`;
