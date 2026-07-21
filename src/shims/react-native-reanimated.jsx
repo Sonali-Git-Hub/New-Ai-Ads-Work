@@ -8,6 +8,7 @@ const AnimatedView = React.forwardRef(({ children, style, entering, exiting, ...
     </View>
   );
 });
+AnimatedView.displayName = 'AnimatedView';
 
 const AnimatedReanimated = {
   View: AnimatedView,
