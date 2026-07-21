@@ -26,11 +26,6 @@ export const setUserData = data => {
   const existing = JSON.parse(localStorage.getItem('user') || '{}');
   const token = data.token || existing.token;
 
-  // Preserve local name if backend returns default "Demo User" (Offline/Fallback mode)
-  if (data.name === 'Demo User' && existing.name && existing.name !== 'Demo User') {
-    data.name = existing.name;
-  }
-
   const processedData = processUser(data);
   const finalData = { ...processedData, token };
 

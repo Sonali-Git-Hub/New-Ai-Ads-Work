@@ -77,9 +77,6 @@ export const useUserStore = create((set, get) => ({
     }
     const existing = JSON.parse(localStorage.getItem('user') || '{}');
     const token = userData.token || existing.token;
-    if (userData.name === 'Demo User' && existing.name && existing.name !== 'Demo User') {
-      userData.name = existing.name;
-    }
     const processed = processUser(userData);
     const finalData = { ...processed, token };
 
