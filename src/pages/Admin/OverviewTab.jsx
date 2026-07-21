@@ -65,7 +65,7 @@ const OverviewTab = () => {
         <StatCard
           icon={DollarSign}
           label={t('totalRevenue')}
-          value={`₹${stats?.totalRevenue ?? 0}`}
+          value={`₹${Number(stats?.totalRevenue ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           color="amber-500"
         />
         <StatCard
