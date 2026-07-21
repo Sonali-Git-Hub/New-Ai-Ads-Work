@@ -1676,16 +1676,18 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
               </div>
                <button onClick={async () => {
                   setShowSuccessCard(false);
-                  // Persist brand to DB without side-effect tab switching
                   let finalWorkspaceId = getActiveWorkspaceId();
-                  try {
-                    if (dnaData && finalWorkspaceId) {
-                      const res = await apiService.saveBrandDNA(finalWorkspaceId, dnaData, null, '', url ? 'url' : 'document', true);
-                      if (res.success) setSavedBrand(res.brand);
-                    }
-                  } catch { }
+
+                  // Persist brand to DB asynchronously in the background so it doesn't block navigation
+                  if (dnaData && finalWorkspaceId) {
+                    apiService.saveBrandDNA(finalWorkspaceId, dnaData, null, '', url ? 'url' : 'document', true)
+                      .then(res => { if (res.success) setSavedBrand(res.brand); })
+                      .catch(() => {});
+                  }
+
                   // Notify parent to refresh Brand History list with the workspace ID
                   if (onBrandSaved) await onBrandSaved(finalWorkspaceId);
+
                   // Navigate to Content Studio
                   if (setParentActiveTab) setParentActiveTab('generation');
                   if (setShowGeneratorOptions) setShowGeneratorOptions(true);

@@ -1330,26 +1330,53 @@ const AiSocialMediaDashboard = ({
   const fetchWorkspaceData = async (wsId, isBackground = false) => {
     try {
       if (!isBackground) setLoading(true);
-      // 3. Fetch Brand Profile
-      const brandData = await apiService.getSocialAgentBrand(wsId);
-      if (brandData.success && brandData.brandProfile) {
-        setActiveProfile(brandData.brandProfile);
+      setIsCampaignLoading(true);
+
+      const wsIdStr = wsId.toString();
+
+      // Launch all requests concurrently to minimize network latency round-trip times
+      const [
+        brandRes,
+        usageRes,
+        calRes,
+        campaignRes,
+        postRes,
+        assetRes,
+        reviewRes,
+        scheduleRes,
+        pipelinesRes
+      ] = await Promise.allSettled([
+        apiService.getSocialAgentBrand(wsIdStr),
+        apiService.getSocialAgentUsage(wsIdStr),
+        apiService.getSocialAgentCalendar(wsIdStr),
+        apiService.getCampaign(wsIdStr),
+        apiService.getSocialAgentPosts(wsIdStr),
+        apiService.getSocialAgentAssets(wsIdStr),
+        apiService.getSocialReviewQueue(wsIdStr),
+        apiService.getSocialSchedule(wsIdStr),
+        fetchPipelines(wsIdStr)
+      ]);
+
+      // 3. Brand Profile
+      if (brandRes.status === 'fulfilled' && brandRes.value?.success && brandRes.value?.brandProfile) {
+        setActiveProfile(brandRes.value.brandProfile);
       } else {
         setActiveProfile(null);
       }
 
-      // 4. Fetch Usage
-      const usageData = await apiService.getSocialAgentUsage(wsId);
-      if (usageData.success) setUsage(usageData.usage);
+      // 4. Usage
+      if (usageRes.status === 'fulfilled' && usageRes.value?.success) {
+        setUsage(usageRes.value.usage);
+      }
 
-      // 5. Fetch Calendar
-      const calData = await apiService.getSocialAgentCalendar(wsId);
-      if (calData.success) setCalendarEntries(calData.entries);
+      // 5. Calendar
+      if (calRes.status === 'fulfilled' && calRes.value?.success) {
+        setCalendarEntries(calRes.value.entries);
+      }
 
-      // 5b. Fetch Active Campaign (Campaign Planner V3)
-      setIsCampaignLoading(true);
-      try {
-        const campaignData = await apiService.getCampaign(wsId);
+      // 5b. Campaign
+      if (campaignRes.status === 'fulfilled') {
+        const campaignData = campaignRes.value || {};
         setCampaignHistory(campaignData.campaigns || []);
         if (campaignData.success && campaignData.campaign) {
           setCurrentCampaign(campaignData.campaign);
@@ -1357,19 +1384,10 @@ const AiSocialMediaDashboard = ({
           setCampaignConfig({
             campaignName: campaignData.campaign.campaignName || "",
             campaignMonth: campaignData.campaign.campaignMonth || "January",
-            postingFrequency:
-              campaignData.campaign.postingFrequency || "3x Per Week",
-            startDate: campaignData.campaign.startDate
-              ? campaignData.campaign.startDate.split("T")[0]
-              : "",
-            endDate: campaignData.campaign.endDate
-              ? campaignData.campaign.endDate.split("T")[0]
-              : "",
-            campaignGoals:
-              campaignData.campaign.campaignGoals ||
-              (campaignData.campaign.campaignGoal
-                ? [campaignData.campaign.campaignGoal]
-                : []),
+            postingFrequency: campaignData.campaign.postingFrequency || "3x Per Week",
+            startDate: campaignData.campaign.startDate ? campaignData.campaign.startDate.split("T")[0] : "",
+            endDate: campaignData.campaign.endDate ? campaignData.campaign.endDate.split("T")[0] : "",
+            campaignGoals: campaignData.campaign.campaignGoals || (campaignData.campaign.campaignGoal ? [campaignData.campaign.campaignGoal] : []),
             campaignGoal: campaignData.campaign.campaignGoal || "",
             platforms: campaignData.campaign.platforms || [],
           });
@@ -1387,32 +1405,30 @@ const AiSocialMediaDashboard = ({
             platforms: [],
           });
         }
-      } catch (err) {
-        console.error("Failed to load campaign data:", err);
-      } finally {
-        setIsCampaignLoading(false);
       }
 
-      // 6. Fetch Generated Posts
-      const postData = await apiService.getSocialAgentPosts(wsId);
-      if (postData.success) setGeneratedPosts(postData.posts);
+      // 6. Generated Posts
+      if (postRes.status === 'fulfilled' && postRes.value?.success) {
+        setGeneratedPosts(postRes.value.posts);
+      }
 
-      // 7. Fetch Assets
-      const assetData = await apiService.getSocialAgentAssets(wsId);
-      if (assetData.success) setAssets(assetData.assets);
+      // 7. Assets
+      if (assetRes.status === 'fulfilled' && assetRes.value?.success) {
+        setAssets(assetRes.value.assets);
+      }
 
-      // 8. Fetch Review Queue & Schedule
-      const reviewData = await apiService.getSocialReviewQueue(wsId);
-      if (reviewData.success) setReviewQueue(reviewData.posts);
+      // 8. Review Queue & Schedule
+      if (reviewRes.status === 'fulfilled' && reviewRes.value?.success) {
+        setReviewQueue(reviewRes.value.posts);
+      }
 
-      const scheduleData = await apiService.getSocialSchedule(wsId);
-      if (scheduleData.success) setScheduleItems(scheduleData.items);
-
-      // 9. Fetch Pipelines (for real-time stats)
-      await fetchPipelines(wsId);
+      if (scheduleRes.status === 'fulfilled' && scheduleRes.value?.success) {
+        setScheduleItems(scheduleRes.value.items);
+      }
     } catch (err) {
       console.error("Fetch WS Data Error:", err);
     } finally {
+      setIsCampaignLoading(false);
       if (!isBackground) setLoading(false);
     }
   };
