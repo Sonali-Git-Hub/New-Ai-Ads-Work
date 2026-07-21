@@ -69,7 +69,7 @@ export const createSubscriptionOrder = async orderData => {
 };
 
 export const getCreditHistory = async () => {
-  const response = await axios.get(apis.subscription.history, {
+  const response = await axios.get(`${API}/subscription/history`, {
     headers: getAuthHeaders(),
   });
   return response.data;
