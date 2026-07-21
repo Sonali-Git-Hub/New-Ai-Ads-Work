@@ -108,6 +108,37 @@ const toProxyUrl = (url) => {
   return `${API}/media/proxy?url=${encodeURIComponent(url)}`;
 };
 
+const ImageWithLoader = ({ src, alt, className, onClick }) => {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+
+  return (
+    <div className="w-full h-full relative bg-slate-50 dark:bg-zinc-950/20 flex items-center justify-center overflow-hidden">
+      {!loaded && !error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-50 dark:bg-zinc-950/10">
+          <div className="w-6 h-6 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
+        </div>
+      )}
+      {error ? (
+        <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 dark:bg-zinc-900/40 p-2">
+          <span className="text-[9px] text-slate-400 font-black uppercase tracking-widest text-center leading-normal">
+            Failed to load
+          </span>
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          onClick={onClick}
+          className={`${className} ${loaded ? "opacity-100 scale-100" : "opacity-0 scale-95"} transition-all duration-700`}
+          onLoad={() => setLoaded(true)}
+          onError={() => setError(true)}
+        />
+      )}
+    </div>
+  );
+};
+
 const TwitterXIcon = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -4323,13 +4354,10 @@ const AiSocialMediaDashboard = ({
                                   <div className="absolute inset-0 border-4 border-primary rounded-[24px] pointer-events-none z-30" />
                                 )}
                                 {thumbUrl ? (
-                                  <img
+                                  <ImageWithLoader
                                     src={toProxyUrl(thumbUrl)}
                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                     alt="Asset"
-                                    onError={(e) => {
-                                      e.currentTarget.style.display = "none";
-                                    }}
                                   />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center bg-zinc-900">
@@ -5395,7 +5423,7 @@ const AiSocialMediaDashboard = ({
                 className="bg-white dark:bg-[#1E2438] rounded-[40px] border border-slate-100 dark:border-white/5 overflow-hidden flex flex-col shadow-sm"
               >
                 <div className="aspect-video relative bg-slate-50 dark:bg-black/20">
-                  <img
+                  <ImageWithLoader
                     src={post.primaryAssetId?.gcsUrl}
                     className="w-full h-full object-cover"
                     alt="Preview"
@@ -5511,7 +5539,7 @@ const AiSocialMediaDashboard = ({
                   >
                     <div className="flex items-center gap-6">
                       <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-200 dark:bg-[#161B2E]">
-                        <img
+                        <ImageWithLoader
                           src={item.postId?.primaryAssetId?.gcsUrl}
                           className="w-full h-full object-cover"
                           alt="Thumb"
@@ -6888,7 +6916,7 @@ const AiSocialMediaDashboard = ({
                       </label>
                       {selectedCampaignPost.generatedImage ? (
                         <div className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 aspect-square bg-slate-50 flex items-center justify-center p-2">
-                          <img
+                          <ImageWithLoader
                             src={toProxyUrl(
                               selectedCampaignPost.generatedImage,
                             )}
@@ -7376,7 +7404,7 @@ const AiSocialMediaDashboard = ({
                     <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
 
                     {thumbnailUrl ? (
-                      <img
+                      <ImageWithLoader
                         src={toProxyUrl(thumbnailUrl)}
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                         alt={
@@ -7384,9 +7412,6 @@ const AiSocialMediaDashboard = ({
                             ? `Carousel (${slideCount} slides)`
                             : "Generated Asset"
                         }
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-zinc-900">
@@ -7576,20 +7601,20 @@ const AiSocialMediaDashboard = ({
                       return (
                         <div className="w-full max-w-[320px] aspect-square rounded-[24px] overflow-hidden relative border-2 border-slate-200 bg-slate-50 group/slide">
                           {url ? (
-                            <img
-                              src={toProxyUrl(url)}
-                              className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover/slide:scale-[1.03]"
-                              alt={`Slide ${idx + 1}`}
-                              onClick={() => setExpandedImage(toProxyUrl(url))}
-                            />
-                          ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
-                              <Layers className="w-6 h-6 mb-2" />
-                              <span className="text-[8px] font-black uppercase tracking-widest">
-                                Invalid Slide
-                              </span>
-                            </div>
-                          )}
+                             <ImageWithLoader
+                               src={toProxyUrl(url)}
+                               className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover/slide:scale-[1.03]"
+                               alt={`Slide ${idx + 1}`}
+                               onClick={() => setExpandedImage(toProxyUrl(url))}
+                             />
+                           ) : (
+                             <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                               <Layers className="w-6 h-6 mb-2" />
+                               <span className="text-[8px] font-black uppercase tracking-widest">
+                                 Invalid Slide
+                               </span>
+                             </div>
+                           )}
                           {/* Slide counter badge */}
                           <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[9px] font-black flex items-center justify-center shadow-sm">
                             {idx + 1} / {slides.length}
@@ -7663,7 +7688,7 @@ const AiSocialMediaDashboard = ({
                   <div className="w-full max-w-[280px] aspect-square rounded-[20px] overflow-hidden border-2 border-slate-200 bg-slate-50 relative group/img">
                     {selectedAsset?.gcsUrl ? (
                       <>
-                        <img
+                        <ImageWithLoader
                           src={toProxyUrl(selectedAsset.gcsUrl)}
                           className="w-full h-full object-contain cursor-zoom-in transition-transform duration-500 group-hover/img:scale-[1.03]"
                           alt="AI Generated"
