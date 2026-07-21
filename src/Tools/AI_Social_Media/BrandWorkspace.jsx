@@ -557,27 +557,20 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
         setDnaData(res.dna);
         setRawKnowledgeBase(res.rawKnowledgeBase || "");
 
-        // Save DNA to parent & normalized database immediately
-        try {
-          const brandName = res.dna?.companyInfo?.brandName ||
-            url.trim().replace(/^https?:\/\//, '').split('/')[0] ||
-            'New Brand';
-          const activeId = await ensureWorkspaceId(brandName);
-          const saveRes = await apiService.saveBrandDNA(
-            activeId,
-            res.dna,
-            res.logoUrl || null,
-            res.rawKnowledgeBase || "",
-            "url"
-          );
-          if (saveRes.success) {
-            setSavedBrand(saveRes.brand);
-            // Notify parent to refresh Brand History immediately after analysis
-            if (onBrandSaved) onBrandSaved(activeId);
-          }
-        } catch (saveErr) {
-          console.error("Auto-save failed:", saveErr);
-        }
+        // Save DNA to parent & normalized database immediately in background
+        const brandName = res.dna?.companyInfo?.brandName ||
+          url.trim().replace(/^https?:\/\//, '').split('/')[0] ||
+          'New Brand';
+        ensureWorkspaceId(brandName).then(activeId => {
+          apiService.saveBrandDNA(activeId, res.dna, res.logoUrl || null, res.rawKnowledgeBase || "", "url")
+            .then(saveRes => {
+              if (saveRes.success) {
+                setSavedBrand(saveRes.brand);
+                if (onBrandSaved) onBrandSaved(activeId);
+              }
+            })
+            .catch(saveErr => console.error("Auto-save failed:", saveErr));
+        }).catch(err => console.error("Ensure workspace failed:", err));
 
         // Finalize simulation progress immediately
         if (timerRef.current) clearTimeout(timerRef.current);
@@ -622,24 +615,18 @@ const BrandWorkspace = ({ workspaceId, setActiveTab: setParentActiveTab, setShow
         setDnaData(res.dna);
         setRawKnowledgeBase(res.rawKnowledgeBase || "");
 
-        try {
-          const brandName = res.dna?.companyInfo?.brandName || 'New Brand';
-          const activeId = await ensureWorkspaceId(brandName);
-          const saveRes = await apiService.saveBrandDNA(
-            activeId,
-            res.dna,
-            null,
-            res.rawKnowledgeBase || "",
-            "document"
-          );
-          if (saveRes.success) {
-            setSavedBrand(saveRes.brand);
-            // Notify parent to refresh Brand History immediately after analysis
-            if (onBrandSaved) onBrandSaved(activeId);
-          }
-        } catch (saveErr) {
-          console.error("Auto-save failed:", saveErr);
-        }
+        // Save DNA to parent & normalized database immediately in background
+        const brandName = res.dna?.companyInfo?.brandName || 'New Brand';
+        ensureWorkspaceId(brandName).then(activeId => {
+          apiService.saveBrandDNA(activeId, res.dna, null, res.rawKnowledgeBase || "", "document")
+            .then(saveRes => {
+              if (saveRes.success) {
+                setSavedBrand(saveRes.brand);
+                if (onBrandSaved) onBrandSaved(activeId);
+              }
+            })
+            .catch(saveErr => console.error("Auto-save failed:", saveErr));
+        }).catch(err => console.error("Ensure workspace failed:", err));
 
         if (timerRef.current) clearTimeout(timerRef.current);
         setAnalysisStep(ANALYSIS_STEPS.length - 1);
